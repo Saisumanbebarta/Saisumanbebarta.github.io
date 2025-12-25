@@ -816,15 +816,25 @@ FRI(1)	CSSE-1	---	X	---	X	X	C25-A-018	DM	C25-B-218(L)	VT(L)	VT(L)	---	X	---	X	C2
             }
         }
 
-        sectionSelect.addEventListener("change", renderTimetable);
+        sectionSelect.addEventListener("change", () => {
+    localStorage.setItem("preferredSection", sectionSelect.value);
+    renderTimetable();
+});
+
         daySelect.addEventListener("change", renderTimetable);
 
 
-        if (sections.length) {
-            sectionSelect.value = sections[0];
-        }
-        daySelect.value = getTodayKey();
-        renderTimetable();
+     const savedSection = localStorage.getItem("preferredSection");
+
+if (savedSection && sections.includes(savedSection)) {
+    sectionSelect.value = savedSection;
+} else if (sections.length) {
+    sectionSelect.value = sections[0];
+}
+
+daySelect.value = getTodayKey();
+renderTimetable();
+
 
 
         const installNavLink = document.querySelector('a[href="#install-app"]');
@@ -847,6 +857,5 @@ FRI(1)	CSSE-1	---	X	---	X	X	C25-A-018	DM	C25-B-218(L)	VT(L)	VT(L)	---	X	---	X	C2
 </body>
 
 </html>
-
 
 
