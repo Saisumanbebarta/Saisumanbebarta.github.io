@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pro Fitness App</title>
+<style>
+    :root {
+        --bg: #0b0f19;
+        --card-bg: #111827;
+        --text-main: #f3f4f6;
+        --text-muted: #9ca3af;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --success: #10b981;
+        --danger: #ef4444;
+        --border: #1f2937;
+        --nav-height: 70px;
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+        --bg: #f3f4f6;
+        --card-bg: #ffffff;
+        --text-main: #111827;
+        --text-muted: #6b7280;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --success: #059669;
+        --danger: #dc2626;
+        --border: #e5e7eb;
+    }
+
+    /* Ocean Theme */
+    [data-theme="ocean"] {
+        --bg: #082f49;
+        --card-bg: #0c4a6e;
+        --text-main: #f0f9ff;
+        --text-muted: #bae6fd;
+        --accent: #0ea5e9;
+        --accent-hover: #0284c7;
+        --success: #10b981;
+        --danger: #f43f5e;
+        --border: #075985;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+        background: var(--bg); 
+        color: var(--text-main); 
+        margin: 0; 
+        padding: 0 0 calc(var(--nav-height) + 20px) 0; 
+        line-height: 1.6; 
+        overflow-x: hidden;
+        transition: background 0.3s, color 0.3s;
+    }
+
+    header { 
+        text-align: left; 
+        padding: 24px 20px 10px 20px; 
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        transition: background 0.3s;
+    }
+    header h1 { 
+        margin: 0; 
+        font-size: 1.5rem; 
+        background: linear-gradient(to right, var(--accent), #8b5cf6); 
+        -webkit-background-clip: text; 
+        color: transparent; 
+    }
+    header p { color: var(--text-muted); margin: 2px 0 0 0; font-size: 0.85rem; }
+
+    .page { display: none; padding: 20px; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card { 
+        background: var(--card-bg); 
+        border: 1px solid var(--border); 
+        border-radius: 16px; 
+        padding: 20px; 
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+        transition: background 0.3s, border-color 0.3s;
+    }
+
+    h2 { margin-top: 0; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px;}
+    h3 { font-size: 1rem; color: var(--text-muted); margin-bottom: 10px; margin-top: 20px;}
+
+    /* Inputs & Buttons */
+    .select-wrapper { position: relative; width: 100%; margin-bottom: 15px; }
+    select, input[type="time"], input[type="number"] {
+        width: 100%;
+        padding: 14px 16px;
+        background: var(--bg);
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 1rem;
+        outline: none;
+        appearance: none;
+    }
+    .select-wrapper select {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--accent);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .select-wrapper::after {
+        content: '▼';
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent);
+        pointer-events: none;
+        font-size: 0.8rem;
+    }
+
+    button { 
+        background: var(--accent); 
+        color: white;
+        border: none; 
+        border-radius: 8px;
+        padding: 14px 20px;
+        cursor: pointer; 
+        font-weight: 600; 
+        font-size: 1rem;
+        transition: background 0.2s; 
+        width: 100%;
+    }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+    
+    /* Set Tracking UI */
+    ul { list-style: none; padding: 0; margin: 0; }
+    .exercise-row { display: flex; flex-direction: column; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .exercise-row:last-child { border-bottom: none; }
+    
+    .exercise-header { font-size: 1.05rem; font-weight: 500; margin-bottom: 12px; transition: all 0.3s; }
+    .exercise-header.done { text-decoration: line-through; color: var(--text-muted); opacity: 0.5; }
+
+    .sets-container { display: flex; gap: 10px; }
+    .set-box {
+        flex: 1; height: 40px; border-radius: 8px; border: 2px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.95rem; font-weight: bold; color: var(--text-muted);
+        cursor: pointer; transition: all 0.2s ease;
+    }
+    .set-box.active { background: var(--success); border-color: var(--success); color: white; }
+
+    /* Progress Bar */
+    .progress-container { width: 100%; background: var(--bg); border-radius: 8px; height: 10px; margin: 10px 0 20px 0; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; background: var(--success); width: 0%; transition: width 0.4s ease; }
+
+    /* Badges & Stats */
+    .badge { font-size: 0.7rem; padding: 4px 8px; border-radius: 6px; background: var(--border); color: var(--text-muted); margin-left: auto; }
+    .stat-value { font-size: 2.5rem; font-weight: bold; margin: 5px 0; color: var(--accent); }
+    .suggestion-text { color: var(--text-muted); font-size: 1rem; }
+    
+    .water-tracker { display: flex; align-items: center; justify-content: space-between; }
+    .water-controls { display: flex; gap: 10px; width: auto; }
+    .water-controls button { width: 50px; padding: 10px; font-size: 1.2rem; }
+
+    /* Timers */
+    .timer-display { font-size: 4rem; font-family: monospace; font-weight: bold; text-align: center; margin: 20px 0; color: var(--text-main); }
+    .timer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+    .mini-timer {
+        position: fixed; bottom: var(--nav-height); left: 0; right: 0;
+        background: var(--accent); color: white; padding: 12px 20px;
+        display: flex; justify-content: space-between; align-items: center;
+        z-index: 99; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-top-left-radius: 16px; border-top-right-radius: 16px;
+        box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
+    }
+    .mini-timer.active { transform: translateY(0); }
+    .mini-timer span { font-weight: bold; font-size: 1.1rem; }
+    .mini-timer button { width: auto; padding: 6px 14px; background: white; color: var(--accent); border-radius: 8px; font-size: 0.9rem; border: none; }
+
+    /* Settings Group */
+    .setting-group { margin-bottom: 20px; }
+    .setting-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+        position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
+        background: var(--card-bg); opacity: 0.98; border-top: 1px solid var(--border);
+        display: flex; justify-content: space-around; align-items: center;
+        padding-bottom: env(safe-area-inset-bottom); z-index: 100;
+        transition: background 0.3s;
+    }
+    .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; padding: 10px; width: auto; font-weight: 500; }
+    .nav-item.active { color: var(--accent); }
+    .nav-icon { font-size: 1.5rem; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Protocol</h1>
+    <p>Daily Tracker & Settings</p>
+</header>
+
+<div id="page-workout" class="page active">
+    <div class="card">
+        <h2>🏋️ Today's Training</h2>
+        <div class="select-wrapper">
+            <select id="daySelect"></select>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+    
+    <div class="card" style="padding: 10px 20px;">
+        <ul id="workoutList"></ul>
+    </div>
+</div>
+
+<div id="page-timer" class="page">
+    <div class="card" style="text-align: center; padding-top: 40px; padding-bottom: 40px;">
+        <h2>⏱️ Rest Timer</h2>
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        
+        <div class="timer-grid">
+            <button class="secondary" onclick="startTimer(60)">60s</button>
+            <button class="secondary" onclick="startTimer(90)">90s</button>
+            <button class="secondary" onclick="startTimer(120)">120s</button>
+        </div>
+        <button style="background: var(--danger); margin-top: 10px;" onclick="stopTimer()">Stop / Reset</button>
+    </div>
+</div>
+
+<div id="page-diet" class="page">
+    <div class="card">
+        <h2>💧 Hydration</h2>
+        <div class="water-tracker">
+            <div>
+                <span class="stat-value" id="waterCount">0</span>
+                <span class="suggestion-text"> / 10 glasses</span>
+            </div>
+            <div class="water-controls">
+                <button class="secondary" onclick="updateWater(-1)">-</button>
+                <button onclick="updateWater(1)">+</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🍽️ Nutrition Protocol</h2>
+        <ul>
+            <li style="display:flex; justify-content:space-between; padding: 15px 0; border-bottom: 1px solid var(--border);">Breakfast: Oats + Milk <span class="badge" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1);">Carb</span></li>
+            <li style="display:flex; justify-content:space-between; padding: 15px 0; border-bottom: 1px solid var(--border);">Lunch: Chicken + Rice <span class="badge" style="color: #f472b6; background: rgba(244, 114, 182, 0.1);">Protein</span></li>
+            <li style="display:flex; justify-content:space-between; padding: 15px 0; border-bottom: 1px solid var(--border);">Snack: Fruit + Whey <span class="badge" style="color: #f472b6; background: rgba(244, 114, 182, 0.1);">Protein</span></li>
+            <li style="display:flex; justify-content:space-between; padding: 15px 0;">Dinner: Eggs + Roti <span class="badge">Balanced</span></li>
+        </ul>
+    </div>
+</div>
+
+<div id="page-settings" class="page">
+    <div class="card">
+        <h2>⚙️ App Settings</h2>
+        
+        <h3>Appearance</h3>
+        <div class="setting-group">
+            <label>Color Theme</label>
+            <select id="themeSelect" onchange="saveSettings()">
+                <option value="dark">Dark Mode (Default)</option>
+                <option value="light">Light Mode</option>
+                <option value="ocean">Ocean Blue</option>
+            </select>
+        </div>
+
+        <h3>Workout Configuration</h3>
+        <div class="setting-group">
+            <label>Auto-Rest Timer Interval</label>
+            <select id="restTimeSelect" onchange="saveSettings()">
+                <option value="30">30 Seconds</option>
+                <option value="60">60 Seconds</option>
+                <option value="90" selected>90 Seconds</option>
+                <option value="120">120 Seconds</option>
+                <option value="180">180 Seconds</option>
+            </select>
+        </div>
+
+        <h3>Reminders & Notifications</h3>
+        <button class="secondary" style="margin-bottom: 15px;" onclick="requestPermissions()">🔔 Enable Mobile Notifications</button>
+
+        <div class="setting-group">
+            <label>Water Reminder Interval</label>
+            <select id="waterReminderSelect" onchange="saveSettings()">
+                <option value="0">Off</option>
+                <option value="60">Every 1 Hour</option>
+                <option value="90">Every 1.5 Hours</option>
+                <option value="120">Every 2 Hours</option>
+            </select>
+        </div>
+
+        <div class="setting-group">
+            <label>Sleep Time Reminder</label>
+            <input type="time" id="sleepTimeSelect" onchange="saveSettings()">
+        </div>
+    </div>
+</div>
+
+<div id="miniTimer" class="mini-timer">
+    <span>Resting: <span id="miniTimerDisplay" style="font-family: monospace; font-size:1.2rem;">00:00</span></span>
+    <button onclick="stopTimer()">Skip</button>
+</div>
+
+<nav class="bottom-nav">
+    <button class="nav-item active" id="nav-workout" onclick="switchPage('workout')">
+        <span class="nav-icon">🏋️</span>
+        <span>Workout</span>
+    </button>
+    <button class="nav-item" id="nav-timer" onclick="switchPage('timer')">
+        <span class="nav-icon">⏱️</span>
+        <span>Timer</span>
+    </button>
+    <button class="nav-item" id="nav-diet" onclick="switchPage('diet')">
+        <span class="nav-icon">🍽️</span>
+        <span>Diet</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="switchPage('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span>Settings</span>
+    </button>
+</nav>
+
+<script>
+// --- Navigation Logic ---
+function switchPage(pageId) {
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    document.getElementById('nav-' + pageId).classList.add('active');
+    window.scrollTo(0, 0); 
+}
+
+// --- Data ---
+const workouts = {
+    "LEG 1": ["Hamstring curl", "Hack squat", "Bulgarian split squat", "Leg extension", "Abductor", "Adductor", "Calf raises"],
+    "PUSH 1": ["Incline flies", "Incline press", "Cable flies", "Arnold press", "Lateral raises", "Tricep pushdown", "Overhead extension", "Cable crunch"],
+    "PULL 1": ["Lat pulldown", "Seated row", "Lat pullover", "Reverse butterfly", "Shrugs", "Cable curls", "Incline curls", "Hammer curls"],
+    "LEG 2": ["Hamstring curl", "RDL", "Sumo squat", "Leg extension", "Abductor", "Adductor", "Calf raises", "Cable crunch"],
+    "PUSH 2": ["Cable flies", "Decline press", "Chest press", "Front raise", "Lateral raise", "Pushdown", "Skull crushers", "Dips"],
+    "PULL 2": ["Lat pulldown", "Row", "Low row", "Reverse butterfly", "Shrugs", "Cable curls", "Incline curls", "Hammer curls"]
+};
+
+const schedule = ["LEG 1", "PUSH 1", "PULL 1", "LEG 2", "PUSH 2", "PULL 2", "REST"];
+
+// --- State Management ---
+let savedProgress = JSON.parse(localStorage.getItem('workoutProgressSets')) || {};
+let waterLevel = parseInt(localStorage.getItem('waterLevelMobile')) || 0;
+
+// Settings State
+let userSettings = JSON.parse(localStorage.getItem('appSettings')) || {
+    theme: 'dark',
+    restTime: 90,
+    waterInterval: 0, // minutes
+    sleepTime: ''
+};
+
+// --- Initialization ---
+function init() {
+    // Load existing settings UI and apply theme
+    document.getElementById('themeSelect').value = userSettings.theme;
+    document.getElementById('restTimeSelect').value = userSettings.restTime;
+    document.getElementById('waterReminderSelect').value = userSettings.waterInterval;
+    document.getElementById('sleepTimeSelect').value = userSettings.sleepTime;
+    
+    document.body.setAttribute('data-theme', userSettings.theme);
+    
+    // Load existing metrics
+    document.getElementById('waterCount').innerText = waterLevel;
+    
+    // Load Workouts
+    loadDropdown();
+    renderWorkout(document.getElementById("daySelect").value);
+    document.getElementById("daySelect").onchange = (e) => renderWorkout(e.target.value);
+    
+    // Start background processes
+    setInterval(checkReminders, 60000); // Check notifications every 1 minute
+}
+
+// --- Settings Logic ---
+function saveSettings() {
+    userSettings = {
+        theme: document.getElementById('themeSelect').value,
+        restTime: parseInt(document.getElementById('restTimeSelect').value),
+        waterInterval: parseInt(document.getElementById('waterReminderSelect').value),
+        sleepTime: document.getElementById('sleepTimeSelect').value
+    };
+    
+    localStorage.setItem('appSettings', JSON.stringify(userSettings));
+    document.body.setAttribute('data-theme', userSettings.theme);
+    
+    // Reset water notification timer on interval change
+    if(userSettings.waterInterval > 0) {
+        localStorage.setItem('lastWaterTime', Date.now());
+    }
+}
+
+// --- Workout Logic ---
+function getTodayWorkout() {
+    const day = new Date().getDay();
+    return schedule[day === 0 ? 6 : day-1];
+}
+
+function loadDropdown() {
+    const select = document.getElementById("daySelect");
+    Object.keys(workouts).forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w;
+        opt.textContent = w;
+        select.appendChild(opt);
+    });
+    const restOpt = document.createElement("option");
+    restOpt.value = "REST";
+    restOpt.textContent = "REST DAY";
+    select.appendChild(restOpt);
+    
+    select.value = getTodayWorkout();
+}
+
+function renderWorkout(type) {
+    const list = document.getElementById("workoutList");
+    list.innerHTML = "";
+    
+    if(type === "REST") {
+        list.innerHTML = "<li style='text-align:center; padding: 40px 0; border:none;'><span style='font-size:1.5rem;'>😴 Active Recovery</span></li>";
+        document.getElementById('progressBar').style.width = '100%';
+        return;
+    }
+
+    if (!savedProgress[type]) savedProgress[type] = {};
+
+    workouts[type].forEach((ex, i) => {
+        const li = document.createElement("li");
+        li.className = "exercise-row";
+
+        const header = document.createElement("div");
+        header.className = "exercise-header";
+        header.innerText = ex;
+        
+        if (!savedProgress[type][i]) savedProgress[type][i] = [];
+        let completedSets = savedProgress[type][i];
+
+        const setsContainer = document.createElement("div");
+        setsContainer.className = "sets-container";
+
+        for(let setNum = 1; setNum <= 3; setNum++) {
+            const setBox = document.createElement("div");
+            setBox.className = "set-box";
+            setBox.innerText = `Set ${setNum}`;
+            
+            if (completedSets.includes(setNum)) setBox.classList.add("active");
+
+            setBox.onclick = () => {
+                completedSets = savedProgress[type][i]; 
+                
+                if (completedSets.includes(setNum)) {
+                    savedProgress[type][i] = completedSets.filter(val => val !== setNum);
+                    setBox.classList.remove("active");
+                } else {
+                    savedProgress[type][i].push(setNum);
+                    setBox.classList.add("active");
+                    
+                    // Start timer using the User's setting preference
+                    startTimer(userSettings.restTime); 
+                }
+
+                if(savedProgress[type][i].length === 3) header.classList.add("done");
+                else header.classList.remove("done");
+
+                localStorage.setItem('workoutProgressSets', JSON.stringify(savedProgress));
+                updateProgressBar(type);
+            };
+            setsContainer.appendChild(setBox);
+        }
+
+        if(completedSets.length === 3) header.classList.add("done");
+
+        li.appendChild(header);
+        li.appendChild(setsContainer);
+        list.appendChild(li);
+    });
+    
+    updateProgressBar(type);
+}
+
+function updateProgressBar(type) {
+    if(type === "REST") return;
+    const totalSets = workouts[type].length * 3;
+    let completed = 0;
+    
+    if(savedProgress[type]) {
+        Object.values(savedProgress[type]).forEach(setsArr => {
+            completed += setsArr.length;
+        });
+    }
+    
+    const percentage = totalSets === 0 ? 0 : (completed / totalSets) * 100;
+    document.getElementById('progressBar').style.width = percentage + '%';
+}
+
+// --- Hydration Tracker ---
+function updateWater(change) {
+    waterLevel += change;
+    if(waterLevel < 0) waterLevel = 0;
+    document.getElementById('waterCount').innerText = waterLevel;
+    localStorage.setItem('waterLevelMobile', waterLevel);
+    
+    // Reset notification timer when they actively drink water
+    localStorage.setItem('lastWaterTime', Date.now()); 
+}
+
+// --- Timer Logic ---
+let timerInterval;
+let timeLeft = 0;
+
+function formatTime(seconds) {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+function startTimer(seconds) {
+    clearInterval(timerInterval);
+    timeLeft = seconds;
+    
+    const mainDisplay = document.getElementById('timerDisplay');
+    const miniDisplay = document.getElementById('miniTimerDisplay');
+    const miniTimer = document.getElementById('miniTimer');
+    
+    mainDisplay.innerText = formatTime(timeLeft);
+    miniDisplay.innerText = formatTime(timeLeft);
+    miniTimer.classList.add('active'); 
+    
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        if(timeLeft <= 0) {
+            stopTimer();
+            if(window.navigator.vibrate) window.navigator.vibrate([300, 100, 300]);
+            sendNotification("Rest Over!", { body: "Time for your next set. Let's go!" });
+            return;
+        }
+        mainDisplay.innerText = formatTime(timeLeft);
+        miniDisplay.innerText = formatTime(timeLeft);
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    document.getElementById('timerDisplay').innerText = "00:00";
+    document.getElementById('miniTimer').classList.remove('active');
+}
+
+// --- Notifications & Reminders ---
+function requestPermissions() {
+    if (!("Notification" in window)) {
+        alert("This browser does not support mobile notifications.");
+        return;
+    }
+    Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+            alert("Notifications enabled successfully!");
+            sendNotification("Setup Complete", { body: "Reminders are now active."});
+        }
+    });
+}
+
+function sendNotification(title, options) {
+    if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, options);
+    } else {
+        // Fallback for browsers that don't support push API well
+        console.log(`Notification Fallback: ${title} - ${options.body}`);
+    }
+}
+
+// This runs every 60 seconds
+let hasAlertedSleepToday = false; 
+
+function checkReminders() {
+    const now = new Date();
+    
+    // 1. Water Reminder Check
+    if (userSettings.waterInterval > 0) {
+        let lastWater = parseInt(localStorage.getItem('lastWaterTime')) || Date.now();
+        let timePassedMillis = Date.now() - lastWater;
+        let intervalMillis = userSettings.waterInterval * 60 * 1000;
+        
+        if (timePassedMillis >= intervalMillis) {
+            sendNotification("Hydration Reminder 💧", { body: "It's time to drink a glass of water!" });
+            if(window.navigator.vibrate) window.navigator.vibrate([200, 200, 200]);
+            localStorage.setItem('lastWaterTime', Date.now()); // reset timer
+        }
+    }
+    
+    // 2. Sleep Reminder Check
+    if (userSettings.sleepTime) {
+        let currentHours = now.getHours().toString().padStart(2, '0');
+        let currentMins = now.getMinutes().toString().padStart(2, '0');
+        let currentTimeString = `${currentHours}:${currentMins}`;
+        
+        // Reset sleep alert flag at noon
+        if (now.getHours() === 12) hasAlertedSleepToday = false;
+        
+        if (currentTimeString === userSettings.sleepTime && !hasAlertedSleepToday) {
+            sendNotification("Time for Bed 🌙", { body: "Start your wind-down routine for optimal recovery." });
+            if(window.navigator.vibrate) window.navigator.vibrate([500, 200, 500]);
+            hasAlertedSleepToday = true;
+        }
+    }
+}
+
+// Start App
+init();
+</script>
+
+</body>
+</html>
