@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, Disha</title>
+<meta name="claude:search" content="A New Year greeting page for Disha. Tap the night sky to launch fireworks, scroll to see stars form words, and watch the countdown to 2027.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Caveat:wght@700&family=Dancing+Script:wght@700&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--sky:#17154a;--deep:#2b1d66;--gold:#ffcf5c;--rose:#ff7a9c;--mint:#7ee8c9;--ink:#fff6e8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--sky),var(--deep));background-attachment:fixed;color:var(--ink);font:1.05rem/1.7 Nunito,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:40rem;margin:auto;padding:0 1.25rem}
+section{padding:3rem 0}
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1,h2{font-family:Fraunces,serif;line-height:1.1;margin:0 0 1rem}
+h1{font-size:clamp(2.6rem,12vw,5rem)}
+h1 span{display:block;font-size:1.7em;color:var(--gold)}
+h2{font-size:1.8rem}
+button{font:700 1rem Nunito,sans-serif;border:2px solid var(--gold);background:none;color:var(--ink);border-radius:2rem;padding:.6rem 1rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button.on,#go{background:var(--gold);color:var(--sky)}
+#count{font:700 clamp(1.6rem,7vw,2.6rem) Fraunces,serif;color:var(--rose);font-variant-numeric:tabular-nums}
+body::before,body::after{content:'';position:fixed;pointer-events:none}
+body::before{z-index:-2;inset:-20%;background:radial-gradient(40% 30% at 25% 30%,#7ee8c955,transparent),radial-gradient(45% 35% at 75% 45%,#ff7a9c44,transparent),radial-gradient(50% 30% at 50% 75%,#8b5cf666,transparent);animation:aurora 14s ease-in-out infinite alternate}
+body::after{z-index:-1;left:0;right:0;bottom:0;height:18vh;background:#0d0b30;clip-path:polygon(0 60%,12% 30%,25% 62%,40% 18%,55% 58%,70% 28%,84% 55%,100% 22%,100% 100%,0 100%)}
+@keyframes aurora{to{transform:translate(6%,-5%) rotate(8deg) scale(1.15)}}
+.hero h1 span{background:linear-gradient(90deg,var(--gold),var(--rose),var(--mint),var(--gold));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300%}}
+section:not(.hero){margin:2rem 0;padding:2rem 1rem;border:1px solid #fff2;border-radius:2rem 2rem .5rem .5rem;background:#ffffff0d;backdrop-filter:blur(6px);transition:opacity .8s,transform .8s}
+section.wait{opacity:0;transform:translateY(2rem) scale(.96)}
+#go,#last{animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 24px var(--gold)}}
+@keyframes pop{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){body::before,.hero h1 span,#go,#last{animation:none}}
+#story{height:320vh}
+.hny{display:block;font-family:"Dancing Script",cursive;font-style:italic}
+.note{font:700 1.5rem/1.35 Caveat,cursive;color:var(--mint);transform:rotate(-2deg)}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<section class="hero">
+<h1><em class="hny">Happy New Year</em> <span>Disha</span></h1>
+<p>Let’s make this year joyful and full of happiness.</p>
+<button id="go">um… hi. you can press me. or not. it’s fine 🧍</button>
+<p class="note">poke the sky. it won’t file a complaint.<br>then scroll slowly, this is not your insta feed 👀</p>
+</section>
+<section>
+<div id="count"></div>
+</section>
+<div id="story" role="img" aria-label="Stars spell Happy New Year Disha, then Disha bursts into fireworks"></div>
+<p class="note">arre keep going, your thumb needs the exercise ↓</p>
+<section>
+<h2>Your name means direction</h2>
+<p>So here’s hoping every road you take in 2027 leads somewhere that makes you smile. Dream big, rest well, laugh often and keep being you.</p>
+<p class="note">is saal bahot kuch karna he</p>
+<button id="last">last button, pakka promise 🤞</button>
+<p id="end" aria-live="polite"></p>
+<p>bas itna hi, ab party do 🥳<br>Sai Suman</p>
+</section>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let P=[];
+function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener('resize',size);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boom(px,py){if(still)return;const col=['#ffcf5c','#ff7a9c','#7ee8c9','#fff6e8'][Math.random()*4|0];for(let i=0;i<70;i++){const a=Math.random()*7,s=Math.random()*5+1;P.push({x:px,y:py,u:Math.cos(a)*s,v:Math.sin(a)*s,l:1,col})}}
+function show(n){for(let i=0;i<n;i++)setTimeout(()=>boom(Math.random()*innerWidth,Math.random()*innerHeight*.6),i*280)}
+const R=Math.random,stars=Array.from({length:110},()=>[R(),R(),R()*1.6+.3,R()*7]),lamps=Array.from({length:9},()=>({x:R(),y:R(),s:R()*.6+.6}));let shoot=null;
+function dot(a,b,r,col,al){x.globalAlpha=al;x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function sky(t){const W0=c.width,H=c.height,o=scrollY*.05;
+for(const s of stars)dot(s[0]*W0,(s[1]*H-o*s[2]+H*9)%H,s[2],'#fff6e8',.35+.5*Math.abs(Math.sin(t/900+s[3])));
+for(const l of lamps){if(!still)l.y-=.0005*l.s;if(l.y<-.1){l.y=1.1;l.x=R()}const a=l.x*W0+Math.sin(t/1500+l.s*9)*14,b=l.y*H,k=l.s*10;dot(a,b,k*2.2,'#ffb347',.12);x.globalAlpha=.8;x.fillStyle='#ffb347';x.beginPath();x.roundRect(a-k*.6,b-k*.8,k*1.2,k*1.6,[k*.6,k*.6,k*.2,k*.2]);x.fill()}
+if(!still&&!shoot&&R()<.006)shoot={x:R()*W0,y:R()*H*.4,l:1};
+if(shoot){for(let i=0;i<14;i++)dot(shoot.x-i*7,shoot.y-i*3,2-i*.12,'#fff6e8',shoot.l*(1-i/14));shoot.x+=9;shoot.y+=4;shoot.l-=.02;if(shoot.l<=0)shoot=null}}
+addEventListener('pointermove',e=>{if(!still&&R()<.5)P.push({x:e.clientX,y:e.clientY,u:R()-.5,v:R()-.5,l:.5,col:'#ffcf5c'})});
+if(!still&&window.IntersectionObserver){const io=new IntersectionObserver(a=>a.forEach(e=>{if(e.isIntersecting)e.target.classList.remove('wait')}));document.querySelectorAll('section:not(.hero)').forEach(s=>{s.classList.add('wait');io.observe(s)})}
+let N=[],gone=false;const story=document.getElementById('story');
+function build(){const w=innerWidth,H=innerHeight,o=document.createElement('canvas');o.width=w;o.height=H;const q=o.getContext('2d');q.textAlign='center';q.textBaseline='middle';
+const fs=Math.min(w/5.6,H/6,130);q.font='700 '+fs+'px Nunito,sans-serif';
+['HAPPY','NEW YEAR','DISHA'].forEach((t,i)=>q.fillText(t,w/2,H/2+(i-1)*fs*1.25,w*.92));
+const d=q.getImageData(0,0,w,H).data,gap=Math.max(5,Math.round(fs/13));N=[];
+for(let y=0;y<H;y+=gap)for(let X=0;X<w;X+=gap)if(d[(y*w+X)*4+3]>128)N.push({x:X,y,sx:Math.random()*w,sy:Math.random()*H,r:gap*(.45+Math.random()*.3),name:y>H/2+fs*.65})}
+build();addEventListener('resize',build);document.fonts.ready.then(build);
+function star(a,b,r,col){x.fillStyle=col;x.beginPath();x.moveTo(a,b-r*1.7);x.quadraticCurveTo(a,b,a+r*1.7,b);x.quadraticCurveTo(a,b,a,b+r*1.7);x.quadraticCurveTo(a,b,a-r*1.7,b);x.quadraticCurveTo(a,b,a,b-r*1.7);x.fill();x.beginPath();x.arc(a,b,r*.55,0,7);x.fill()}
+function words(t){const R0=story.getBoundingClientRect(),H=innerHeight;if(R0.top>H*.7||R0.bottom<0)return;
+const p=Math.min(1,Math.max(0,(H*.5-R0.top)/(R0.height-H*.5))),k=still?1:Math.min(1,p/.55),e=k*k*(3-2*k),fade=Math.min(1,R0.bottom/H,(H*.7-R0.top)/(H*.3));
+if(!still&&p>.75&&!gone){gone=true;const n=N.filter(s=>s.name);n.forEach((s,i)=>{const a=Math.random()*7,v=Math.random()*6+1;for(let z=0;z<2;z++)P.push({x:s.x,y:s.y,u:Math.cos(a+z)*v,v:Math.sin(a+z)*v-1,l:1,col:['#ffcf5c','#ff7a9c','#7ee8c9'][i%3]})});show(12)}
+if(p<.68)gone=false;
+for(const s of N){if(gone&&s.name)continue;const big=1+(1-e)*2.2*(.5+.5*Math.sin(t/300+s.sx));x.globalAlpha=Math.max(0,fade);star(s.sx+(s.x-s.sx)*e,s.sy+(s.y-s.sy)*e,s.r*big*.8,s.name?'#ffcf5c':'#fff6e8')}}
+(function draw(t=0){x.clearRect(0,0,c.width,c.height);sky(t);words(t);P=P.filter(p=>p.l>0);for(const p of P){p.x+=p.u;p.y+=p.v;p.v+=.05;p.u*=.98;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill()}requestAnimationFrame(draw)})();
+addEventListener('click',e=>{if(!e.target.closest('button'))boom(e.clientX,e.clientY)});
+document.getElementById('go').onclick=()=>show(10);
+document.getElementById('last').onclick=()=>{document.getElementById('end').textContent='Disha, 2027 mein full mazze karna, you deserve it yaar ✨';show(14)};
+const T=new Date(2027,0,1);let cheered=Date.now()>=T;
+function tick(){const d=T-Date.now(),e=document.getElementById('count');if(d<=0){e.textContent='Welcome to 2027! 🎉';if(!cheered){cheered=true;show(24)}return}const s=d/1000|0,h=s/3600|0;e.textContent=h+'h '+(s/60%60|0)+'m '+(s%60)+'s until 2027'}
+tick();setInterval(tick,1000);show(4);
+</script>
+</body></html>
